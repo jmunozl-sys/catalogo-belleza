@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Configuración · Admin{% endblock %}
+{% block contenido %}
+<section class="contenedor admin">
+  {% include "admin/_nav.html" %}
+  <h1>Configuración de la tienda y pagos</h1>
+
+  <form method="post" enctype="multipart/form-data" class="form-producto config-form">
+    <div class="fila">
+      <label>Nombre de la tienda
+        <input type="text" name="nombre_tienda" value="{{ cfg.nombre_tienda }}" maxlength="60">
+      </label>
+      <label>WhatsApp de la tienda (con 51, sin +)
+        <input type="text" name="whatsapp" value="{{ cfg.whatsapp }}" placeholder="51987654321">
+      </label>
+    </div>
+    <div class="fila">
+      <label>Costo de delivery (S/)
+        <input type="number" step="0.01" min="0" name="costo_envio" value="{{ cfg.costo_envio }}">
+      </label>
+      <label>Mensaje en la pantalla de pago
+        <input type="text" name="mensaje_pago" value="{{ cfg.mensaje_pago }}" maxlength="200">
+      </label>
+    </div>
+
+    <div class="qr-config">
+      <div class="qr-config-item yape">
+        <h3>Yape</h3>
+        <img src="{{ url_for('static', filename='pagos/' ~ cfg.qr_yape) }}" alt="QR Yape">
+        <label>Cambiar QR de Yape<input type="file" name="qr_yape" accept="image/*"></label>
+        <label>Número Yape (opcional)<input type="text" name="numero_yape" value="{{ cfg.numero_yape }}" placeholder="987 654 321"></label>
+      </div>
+      <div class="qr-config-item plin">
+        <h3>Plin</h3>
+        <img src="{{ url_for('static', filename='pagos/' ~ cfg.qr_plin) }}" alt="QR Plin">
+        <label>Cambiar QR de Plin<input type="file" name="qr_plin" accept="image/*"></label>
+        <label>Número Plin (opcional)<input type="text" name="numero_plin" value="{{ cfg.numero_plin }}" placeholder="987 654 321"></label>
+      </div>
+    </div>
+
+    <button class="btn btn-grande">💾 Guardar configuración</button>
+  </form>
+</section>
+{% endblock %}

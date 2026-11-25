@@ -1,0 +1,8 @@
+<nav class="admin-nav">
+  <a href="{{ url_for('admin_panel') }}" class="{% if request.endpoint in ['admin_panel','producto_nuevo','producto_editar'] %}activo{% endif %}">🛍 Productos</a>
+  <a href="{{ url_for('admin_pedidos') }}" class="{% if request.endpoint in ['admin_pedidos','admin_pedido_detalle'] %}activo{% endif %}">
+    📦 Pedidos {% if pedidos_pendientes %}<span class="pill" id="pill-pendientes">{{ pedidos_pendientes }}</span>{% endif %}
+  </a>
+  <a href="{{ url_for('admin_config') }}" class="{% if request.endpoint == 'admin_config' %}activo{% endif %}">⚙ Configuración y pagos</a>
+  <a href="{{ url_for('cambiar_clave') }}" class="{% if request.endpoint == 'cambiar_clave' %}activo{% endif %}">🔑 Contraseña</a>
+</nav>

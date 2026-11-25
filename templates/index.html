@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block contenido %}
+<section class="hero">
+  <div class="hero-texto">
+    <h1>Descubre tu <span class="texto-degradado">belleza</span><br>y regala <span class="texto-degradado">detalles</span></h1>
+    <p>Maquillaje, cuidado de la piel, perfumes y regalos especiales. Precios actualizados al instante.</p>
+    <a href="#catalogo" class="btn btn-grande">Ver catálogo ↓</a>
+  </div>
+  <div class="hero-deco">
+    <div class="burbuja b1">💄</div>
+    <div class="burbuja b2">🌸</div>
+    <div class="burbuja b3">🎁</div>
+    <div class="burbuja b4">✨</div>
+  </div>
+</section>
+
+<section id="catalogo" class="contenedor">
+  <form class="filtros" method="get" action="{{ url_for('index') }}#catalogo">
+    <input type="search" name="q" value="{{ q }}" placeholder="🔍 Buscar producto...">
+    <select name="categoria" onchange="this.form.submit()">
+      <option value="">Todas las categorías</option>
+      {% for c in categorias %}
+        <option value="{{ c }}" {% if c == cat %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <label class="chip {% if solo_promo %}activo{% endif %}">
+      <input type="checkbox" name="promo" value="1" {% if solo_promo %}checked{% endif %} onchange="this.form.submit()"> 🔥 Solo ofertas
+    </label>
+    <button class="btn">Buscar</button>
+    {% if q or cat or solo_promo %}<a href="{{ url_for('index') }}" class="btn btn-outline">Limpiar</a>{% endif %}
+  </form>
+
+  <div class="en-vivo"><span class="punto"></span> Catálogo en vivo: verás los cambios sin recargar la página</div>
+
+  <div id="grid" class="grid">
+    {% for p in productos %}
+      {% include "_card.html" %}
+    {% else %}
+      <p class="vacio" id="vacio">No se encontraron productos 😢</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  iniciarCatalogoEnVivo({{ ultimo_cambio }}, {{ 'true' if (q or cat or solo_promo) else 'false' }});
+</script>
+{% endblock %}

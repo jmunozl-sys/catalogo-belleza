@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block titulo %}Pedido {{ ped.codigo }} · Admin{% endblock %}
+{% block contenido %}
+<section class="contenedor admin">
+  {% include "admin/_nav.html" %}
+  <a href="{{ url_for('admin_pedidos') }}" class="volver">← Volver a pedidos</a>
+
+  <div class="admin-cabecera">
+    <div>
+      <h1>Pedido {{ ped.codigo }}</h1>
+      <p class="sub">Recibido el {{ ped.creado }} · actualizado {{ ped.actualizado }}</p>
+    </div>
+    <span class="estado estado-{{ ped.estado }} grande">{{ ESTADOS[ped.estado] }}</span>
+  </div>
+
+  <div class="detalle-pedido-grid">
+    <div class="bloque">
+      <h3>👤 Cliente</h3>
+      <p><b>{{ ped.cliente }}</b></p>
+      <p>📱 {{ ped.telefono }} {% if wa %}<a href="{{ wa }}" target="_blank" class="btn btn-sm btn-whatsapp">💬 WhatsApp</a>{% endif %}</p>
+      <p>🛵 Delivery: {{ ped.direccion }}</p>
+      {% if ped.nota %}<p class="nota">📝 {{ ped.nota }}</p>{% endif %}
+
+      <h3>🧾 Productos</h3>
+      <table class="tabla tabla-simple">
+        <thead><tr><th>Producto</th><th>Cant.</th><th>P. unit.</th><th>Subtotal</th></tr></thead>
+        <tbody>
+          {% for it in items %}
+          <tr><td>{{ it.nombre }}</td><td>{{ it.cantidad }}</td><td>S/ {{ '%.2f'|format(it.precio_unit) }}</td><td>S/ {{ '%.2f'|format(it.subtotal) }}</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          {% if ped.envio %}<tr><td colspan="3">Delivery</td><td>S/ {{ '%.2f'|format(ped.envio) }}</td></tr>{% endif %}
+          <tr class="total"><td colspan="3">Total</td><td>S/ {{ '%.2f'|format(ped.total) }}</td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="bloque">
+      <h3>💳 Pago con <span class="tag-pago {{ ped.metodo_pago }}">{{ METODOS[ped.metodo_pago] }}</span></h3>
+      <p><b>Monto esperado:</b> S/ {{ '%.2f'|format(ped.total) }}</p>
+      {% if ped.nro_operacion %}<p><b>N.º de operación:</b> {{ ped.nro_operacion }}</p>{% endif %}
+      {% if ped.comprobante %}
+        {% if ped.comprobante.endswith('.pdf') %}
+          <a href="{{ url_for('admin_comprobante', nombre=ped.comprobante) }}" target="_blank" class="btn btn-outline">📄 Ver comprobante PDF</a>
+        {% else %}
+          <a href="{{ url_for('admin_comprobante', nombre=ped.comprobante) }}" target="_blank">
+            <img src="{{ url_for('admin_comprobante', nombre=ped.comprobante) }}" class="comprobante-img" alt="Comprobante">
+          </a>
+        {% endif %}
+      {% else %}
+        <p class="suave">Revisa en tu app de {{ METODOS[ped.metodo_pago] }} que recibiste S/ {{ '%.2f'|format(ped.total) }} de {{ ped.cliente }} y luego marca “Pago confirmado”.</p>
+      {% endif %}
+
+      <h3>🔄 Cambiar estado</h3>
+      <form method="post" class="estados-form">
+        {% for k, v in ESTADOS.items() %}
+          <button name="estado" value="{{ k }}" class="btn-estado estado-{{ k }} {% if ped.estado == k %}actual{% endif %}"
+            {% if k == 'cancelado' %}onclick="return confirm('¿Cancelar este pedido?')"{% endif %}>{{ v }}</button>
+        {% endfor %}
+      </form>
+      <p class="suave">Stock {{ 'ya descontado ✔' if ped.stock_descontado else 'aún no descontado' }}.</p>
+
+      <form method="post" action="{{ url_for('admin_pedido_eliminar', pid=ped.id) }}" onsubmit="return confirm('¿Eliminar definitivamente este pedido?')">
+        <button class="btn btn-sm btn-peligro">🗑 Eliminar pedido</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

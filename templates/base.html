@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}{{ cfg.nombre_tienda }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="petalos" aria-hidden="true">
+    {% for i in range(12) %}<span style="--i:{{ i }}"></span>{% endfor %}
+  </div>
+
+  <header class="navbar">
+    <a href="{{ url_for('index') }}" class="logo">
+      <span class="logo-icono">✿</span>
+      {% set partes = cfg.nombre_tienda.split('&') %}
+      {% if partes|length == 2 %}{{ partes[0] }}<em>&</em>{{ partes[1] }}{% else %}{{ cfg.nombre_tienda }}{% endif %}
+    </a>
+    <nav>
+      <a href="{{ url_for('index') }}">Catálogo</a>
+      <a href="{{ url_for('index', promo=1) }}">Promociones</a>
+      <a href="{{ url_for('mis_pedidos') }}">Mis pedidos</a>
+      <a href="{{ url_for('ver_carrito') }}" class="carrito-btn" id="carrito-btn" title="Ver carrito">
+        🛒 <span class="carrito-cant {% if not carrito_cant %}oculto{% endif %}" id="carrito-cant">{{ carrito_cant }}</span>
+      </a>
+      {% if es_admin %}
+        <a href="{{ url_for('admin_panel') }}" class="btn btn-sm">Panel{% if pedidos_pendientes %} <span class="pill">{{ pedidos_pendientes }}</span>{% endif %}</a>
+        <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline">Salir</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-sm btn-outline">🔒 Administrador</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <div class="flash-zona">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in mensajes %}
+        <div class="flash flash-{{ cat }}">{{ msg }}<button onclick="this.parentElement.remove()">×</button></div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <main>{% block contenido %}{% endblock %}</main>
+
+  <footer class="footer">
+    <p>© {{ anio }} {{ cfg.nombre_tienda }} · Pagos seguros con
+      <span class="tag-pago yape">Yape</span> <span class="tag-pago plin">Plin</span></p>
+  </footer>
+
+  <div id="toasts" class="toasts"></div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% if es_admin %}<script>vigilarPedidosAdmin({{ pedidos_pendientes }});</script>{% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block titulo %}Pagar pedido · {{ cfg.nombre_tienda }}{% endblock %}
+{% block contenido %}
+<section class="contenedor">
+  <a href="{{ url_for('ver_carrito') }}" class="volver">← Volver al carrito</a>
+  <h1 class="titulo-pagina">💳 Finalizar compra</h1>
+
+  <div class="pasos">
+    <span class="paso hecho">1. Carrito</span>
+    <span class="paso activo">2. Datos y pago</span>
+    <span class="paso">3. Confirmación</span>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="checkout-grid" id="form-checkout">
+    <div class="checkout-izq">
+      <div class="bloque">
+        <h3>👤 Tus datos</h3>
+        <div class="fila">
+          <label>Nombre completo *
+            <input type="text" name="cliente" value="{{ form.cliente or '' }}" required maxlength="100">
+          </label>
+          <label>Celular *
+            <input type="tel" name="telefono" value="{{ form.telefono or '' }}" required placeholder="987654321" maxlength="15">
+          </label>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3>📦 Entrega</h3>
+        <div class="aviso-delivery">🛵 Enviamos tu pedido a domicilio
+          <small>{% if envio > 0 %}Costo de delivery: S/ {{ '%.2f'|format(envio) }}{% else %}Costo de delivery a coordinar por WhatsApp{% endif %}</small>
+        </div>
+        <label>Dirección de entrega *
+          <input type="text" name="direccion" value="{{ form.direccion or '' }}" required minlength="5" placeholder="Calle, número, distrito">
+        </label>
+        <label>Referencia o nota (opcional)
+          <textarea name="nota" rows="2" placeholder="Referencia de la dirección, horario, si es para regalo 🎁...">{{ form.nota or '' }}</textarea>
+        </label>
+      </div>
+
+      <div class="bloque">
+        <h3>💜 Método de pago</h3>
+        <div class="metodos-pago">
+          <label class="metodo yape">
+            <input type="radio" name="metodo_pago" value="yape" {% if form.metodo_pago != 'plin' %}checked{% endif %}>
+            <span class="metodo-logo">Yape</span>
+          </label>
+          <label class="metodo plin">
+            <input type="radio" name="metodo_pago" value="plin" {% if form.metodo_pago == 'plin' %}checked{% endif %}>
+            <span class="metodo-logo">Plin</span>
+          </label>
+        </div>
+
+        <div class="qr-zona">
+          <div class="qr-caja" id="qr-yape">
+            <img src="{{ url_for('static', filename='pagos/' ~ cfg.qr_yape) }}" alt="QR Yape">
+            <p class="qr-titulo yape-txt">Escanea con <b>Yape</b></p>
+            {% if cfg.numero_yape %}<p class="qr-num">o yapea al <b>{{ cfg.numero_yape }}</b></p>{% endif %}
+          </div>
+          <div class="qr-caja" id="qr-plin" hidden>
+            <img src="{{ url_for('static', filename='pagos/' ~ cfg.qr_plin) }}" alt="QR Plin">
+            <p class="qr-titulo plin-txt">Escanea con <b>Plin</b></p>
+            {% if cfg.numero_plin %}<p class="qr-num">o plinea al <b>{{ cfg.numero_plin }}</b></p>{% endif %}
+          </div>
+          <div class="qr-instr">
+            <div class="monto-pagar">Monto a pagar<br><strong id="monto-pagar">S/ {{ '%.2f'|format(subtotal + envio) }}</strong></div>
+            <ol>
+              <li>Abre tu app y escanea el QR.</li>
+              <li>Paga el <b>monto exacto</b>.</li>
+              <li>Presiona <b>“Ya pagué, confirmar pedido”</b>.</li>
+            </ol>
+            <p class="suave">{{ cfg.mensaje_pago }}</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <aside class="resumen">
+      <h3>Tu pedido</h3>
+      {% for it in items %}
+        <div class="res-item">
+          <img src="{{ it.imagen_url }}" alt="">
+          <span>{{ it.nombre }}<small>× {{ it.cantidad }}</small></span>
+          <b>S/ {{ '%.2f'|format(it.subtotal) }}</b>
+        </div>
+      {% endfor %}
+      <div class="fila-res"><span>Subtotal</span><span>S/ {{ '%.2f'|format(subtotal) }}</span></div>
+      {% if envio > 0 %}<div class="fila-res"><span>Delivery</span><span>S/ {{ '%.2f'|format(envio) }}</span></div>{% endif %}
+      <div class="fila-res total"><span>Total</span><span id="total-pagar">S/ {{ '%.2f'|format(subtotal + envio) }}</span></div>
+      <button class="btn btn-grande btn-block" id="btn-confirmar">✅ Ya pagué, confirmar pedido</button>
+      <p class="suave centrado">Verificaremos tu pago y te contactaremos por WhatsApp para coordinar la entrega.</p>
+    </aside>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>iniciarCheckout();</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Cambiar contraseña{% endblock %}
+{% block contenido %}
+<section class="login-wrap">
+  <form method="post" class="login-card">
+    <div class="login-icono">🔑</div>
+    <h2>Cambiar contraseña</h2>
+    <label>Contraseña actual<input type="password" name="actual" required></label>
+    <label>Nueva contraseña<input type="password" name="nueva" minlength="6" required></label>
+    <label>Confirmar nueva contraseña<input type="password" name="confirmar" minlength="6" required></label>
+    <button class="btn btn-grande btn-block">Actualizar</button>
+    <a href="{{ url_for('admin_panel') }}" class="volver">← Volver al panel</a>
+  </form>
+</section>
+{% endblock %}

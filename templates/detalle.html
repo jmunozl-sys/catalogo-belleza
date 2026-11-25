@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}{{ p.nombre }} · {{ cfg.nombre_tienda }}{% endblock %}
+{% block contenido %}
+<section class="contenedor detalle">
+  <a href="{{ url_for('index') }}" class="volver">← Volver al catálogo</a>
+  <div class="detalle-grid">
+    <div class="detalle-img anim-{{ p.animacion }}" id="zoom">
+      {% if p.en_promocion %}<span class="badge badge-promo">-{{ p.descuento }}% OFERTA</span>{% endif %}
+      <img src="{{ p.imagen_url }}" alt="{{ p.nombre }}">
+      <div class="brillo-capa"></div>
+    </div>
+    <div class="detalle-info">
+      <span class="card-cat">{{ p.categoria or 'General' }}</span>
+      <h1>{{ p.nombre }}</h1>
+      <p>{{ p.descripcion }}</p>
+      <div class="precios grande">
+        {% if p.en_promocion %}
+          <span class="precio-antes">S/ {{ '%.2f'|format(p.precio) }}</span>
+          <span class="precio precio-oferta">S/ {{ '%.2f'|format(p.precio_promo) }}</span>
+          <span class="ahorro">Ahorras S/ {{ '%.2f'|format(p.precio - p.precio_promo) }}</span>
+        {% else %}
+          <span class="precio">S/ {{ '%.2f'|format(p.precio) }}</span>
+        {% endif %}
+      </div>
+      {% if p.stock and p.stock > 0 %}
+        <p class="stock ok">● Disponible: {{ p.stock }} unidades</p>
+        <div class="comprar">
+          <div class="cantidad">
+            <button type="button" onclick="cambiarCant(-1)">−</button>
+            <input type="number" id="cant-detalle" value="1" min="1" max="{{ p.stock }}">
+            <button type="button" onclick="cambiarCant(1)">＋</button>
+          </div>
+          <button type="button" class="btn btn-grande" data-agregar="{{ p.id }}" data-cantidad-de="cant-detalle">🛒 Agregar al carrito</button>
+        </div>
+      {% else %}
+        <p class="stock agotado">● Producto agotado</p>
+      {% endif %}
+      <p class="fecha">Actualizado: {{ p.actualizado }}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>
+  activarZoom(document.getElementById('zoom'));
+  function cambiarCant(d) {
+    const i = document.getElementById('cant-detalle');
+    i.value = Math.min(+i.max, Math.max(1, (+i.value || 1) + d));
+  }
+</script>{% endblock %}

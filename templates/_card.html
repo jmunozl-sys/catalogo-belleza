@@ -1,0 +1,37 @@
+<article class="card {% if recien %}card-recien{% endif %}" data-id="{{ p.id }}" data-categoria="{{ p.categoria }}">
+  <div class="card-img anim-{{ p.animacion }}">
+    {% if p.en_promocion %}<span class="badge badge-promo">-{{ p.descuento }}% OFERTA</span>{% endif %}
+    {% if p.destacado %}<span class="badge badge-destacado">★ Destacado</span>{% endif %}
+    {% if recien %}<span class="badge badge-nuevo">¡Actualizado!</span>{% endif %}
+    <a href="{{ url_for('detalle', pid=p.id) }}">
+      <img src="{{ p.imagen_url }}?v={{ p.actualizado|replace(' ', '')|replace(':', '')|replace('-', '') }}" alt="{{ p.nombre }}" loading="lazy">
+    </a>
+    <div class="brillo-capa"></div>
+  </div>
+  <div class="card-body">
+    <span class="card-cat">{{ p.categoria or 'General' }}</span>
+    <h3><a href="{{ url_for('detalle', pid=p.id) }}">{{ p.nombre }}</a></h3>
+    <p class="card-desc">{{ p.descripcion or '' }}</p>
+    <div class="precios">
+      {% if p.en_promocion %}
+        <span class="precio-antes">S/ {{ '%.2f'|format(p.precio) }}</span>
+        <span class="precio precio-oferta">S/ {{ '%.2f'|format(p.precio_promo) }}</span>
+      {% else %}
+        <span class="precio">S/ {{ '%.2f'|format(p.precio) }}</span>
+      {% endif %}
+    </div>
+    {% if p.stock and p.stock > 0 %}
+      <button type="button" class="btn btn-block btn-carrito" data-agregar="{{ p.id }}">🛒 Agregar al carrito</button>
+    {% else %}
+      <button type="button" class="btn btn-block btn-carrito" disabled>Agotado</button>
+    {% endif %}
+    <div class="card-pie">
+      {% if p.stock and p.stock > 0 %}
+        <span class="stock ok">● Disponible ({{ p.stock }})</span>
+      {% else %}
+        <span class="stock agotado">● Agotado</span>
+      {% endif %}
+      <small class="fecha" title="Última actualización">⟳ {{ p.actualizado[:16] }}</small>
+    </div>
+  </div>
+</article>

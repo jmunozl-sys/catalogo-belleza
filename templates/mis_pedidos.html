@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Mis pedidos · {{ cfg.nombre_tienda }}{% endblock %}
+{% block contenido %}
+<section class="contenedor">
+  <h1 class="titulo-pagina">📦 Mis pedidos</h1>
+  <form method="post" class="filtros">
+    <input type="search" name="codigo" placeholder="Consulta con tu código, ej. PED-A1B2C3" required>
+    <button class="btn">Consultar</button>
+  </form>
+
+  {% if pedidos %}
+    <div class="lista-pedidos">
+    {% for p in pedidos %}
+      <a href="{{ url_for('ver_pedido', codigo=p.codigo) }}" class="pedido-fila">
+        <strong>{{ p.codigo }}</strong>
+        <span>{{ p.creado[:16] }}</span>
+        <span class="tag-pago {{ p.metodo_pago }}">{{ METODOS[p.metodo_pago] }}</span>
+        <b>S/ {{ '%.2f'|format(p.total) }}</b>
+        <span class="estado estado-{{ p.estado }}">{{ ESTADOS[p.estado] }}</span>
+      </a>
+    {% endfor %}
+    </div>
+  {% else %}
+    <p class="vacio">Los pedidos que hagas desde este navegador aparecerán aquí.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block titulo %}Panel de administración{% endblock %}
+{% block contenido %}
+<section class="contenedor admin">
+  {% include "admin/_nav.html" %}
+  <div class="admin-cabecera">
+    <div>
+      <h1>Panel de administración</h1>
+      <p class="sub">Hola, <strong>{{ session.admin_usuario }}</strong>. Los cambios se muestran al instante en el catálogo.</p>
+    </div>
+    <div class="acciones">
+      <a href="{{ url_for('index') }}" target="_blank" class="btn btn-outline">👁 Ver catálogo</a>
+      <a href="{{ url_for('producto_nuevo') }}" class="btn">＋ Nuevo producto</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span>{{ stats.total }}</span>Productos</div>
+    <div class="stat"><span>{{ stats.activos }}</span>Visibles</div>
+    <div class="stat"><span>{{ stats.promo }}</span>En promoción</div>
+    <div class="stat"><span>{{ stats.sin_stock }}</span>Sin stock</div>
+  </div>
+
+  <input type="search" id="buscar-admin" class="buscar-admin" placeholder="🔍 Filtrar productos...">
+
+  <div class="tabla-wrap">
+    <table class="tabla" id="tabla-admin">
+      <thead>
+        <tr><th>Imagen</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Promoción</th><th>Stock</th><th>Estado</th><th>Actualizado</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+      {% for p in productos %}
+        <tr>
+          <td><img src="{{ p.imagen_url }}" class="mini anim-{{ p.animacion }}" alt=""></td>
+          <td><strong>{{ p.nombre }}</strong>{% if p.destacado %} <span class="tag">★</span>{% endif %}</td>
+          <td>{{ p.categoria or '—' }}</td>
+          <td>S/ {{ '%.2f'|format(p.precio) }}</td>
+          <td>
+            <form method="post" action="{{ url_for('producto_toggle_promo', pid=p.id) }}">
+              <button class="switch {% if p.en_promocion %}on{% endif %}" title="Activar/desactivar promoción">
+                <span></span>
+              </button>
+              {% if p.en_promocion %}<small class="txt-promo">S/ {{ '%.2f'|format(p.precio_promo) }}</small>{% endif %}
+            </form>
+          </td>
+          <td>{{ p.stock }}</td>
+          <td>{% if p.activo %}<span class="tag ok">Visible</span>{% else %}<span class="tag off">Oculto</span>{% endif %}</td>
+          <td><small>{{ p.actualizado }}</small></td>
+          <td class="acciones-fila">
+            <a href="{{ url_for('producto_editar', pid=p.id) }}" class="btn btn-sm">✏ Editar</a>
+            <form method="post" action="{{ url_for('producto_eliminar', pid=p.id) }}" onsubmit="return confirm('¿Eliminar «{{ p.nombre }}»?');">
+              <button class="btn btn-sm btn-peligro">🗑</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="9" class="vacio">Aún no hay productos. ¡Agrega el primero!</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById('buscar-admin').addEventListener('input', e => {
+    const t = e.target.value.toLowerCase();
+    document.querySelectorAll('#tabla-admin tbody tr').forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(t) ? '' : 'none';
+    });
+  });
+</script>
+{% endblock %}

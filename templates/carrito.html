@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block titulo %}Mi carrito · {{ cfg.nombre_tienda }}{% endblock %}
+{% block contenido %}
+<section class="contenedor">
+  <a href="{{ url_for('index') }}" class="volver">← Seguir comprando</a>
+  <h1 class="titulo-pagina">🛒 Mi carrito</h1>
+
+  {% if items %}
+  <div class="carrito-grid">
+    <div class="carrito-lista">
+      {% for it in items %}
+      <div class="carrito-item">
+        <img src="{{ it.imagen_url }}" alt="" class="anim-{{ it.animacion }}">
+        <div class="ci-info">
+          <a href="{{ url_for('detalle', pid=it.id) }}"><strong>{{ it.nombre }}</strong></a>
+          <small class="card-cat">{{ it.categoria or 'General' }}</small>
+          <div>
+            {% if it.en_promocion %}<span class="precio-antes">S/ {{ '%.2f'|format(it.precio) }}</span>{% endif %}
+            <span class="precio-chico {% if it.en_promocion %}precio-oferta{% endif %}">S/ {{ '%.2f'|format(it.precio_unit) }}</span>
+            {% if it.en_promocion %}<span class="tag-oferta">🔥 Oferta</span>{% endif %}
+          </div>
+        </div>
+        <form method="post" action="{{ url_for('carrito_actualizar') }}" class="cantidad">
+          <input type="hidden" name="id" value="{{ it.id }}">
+          <button name="cantidad" value="{{ it.cantidad - 1 }}">−</button>
+          <input type="number" name="cantidad_input" value="{{ it.cantidad }}" min="0" max="{{ it.stock }}" onchange="this.form.submit()">
+          <button name="cantidad" value="{{ [it.cantidad + 1, it.stock]|min }}" {% if it.cantidad >= it.stock %}disabled title="Stock máximo"{% endif %}>＋</button>
+        </form>
+        <div class="ci-subtotal">S/ {{ '%.2f'|format(it.subtotal) }}</div>
+        <form method="post" action="{{ url_for('carrito_quitar', pid=it.id) }}">
+          <button class="btn-icono" title="Quitar">🗑</button>
+        </form>
+      </div>
+      {% endfor %}
+      <form method="post" action="{{ url_for('carrito_vaciar') }}" onsubmit="return confirm('¿Vaciar el carrito?')">
+        <button class="btn btn-outline btn-sm">Vaciar carrito</button>
+      </form>
+    </div>
+
+    <aside class="resumen">
+      <h3>Resumen</h3>
+      <div class="fila-res"><span>Productos ({{ cant }})</span><span>S/ {{ '%.2f'|format(subtotal) }}</span></div>
+      {% if envio > 0 %}
+      <div class="fila-res"><span>Delivery</span><span>S/ {{ '%.2f'|format(envio) }}</span></div>
+      {% endif %}
+      <div class="fila-res total"><span>Total</span><span>S/ {{ '%.2f'|format(subtotal + envio) }}</span></div>
+      <a href="{{ url_for('checkout') }}" class="btn btn-grande btn-block">Ir a pagar →</a>
+      <div class="metodos-mini">
+        <span>Paga con</span>
+        <span class="tag-pago yape">Yape</span>
+        <span class="tag-pago plin">Plin</span>
+      </div>
+    </aside>
+  </div>
+  {% else %}
+  <div class="vacio-pagina">
+    <div class="carrito-vacio">🛒</div>
+    <p>Tu carrito está vacío.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-grande">Ver catálogo</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

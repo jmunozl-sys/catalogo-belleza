@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titulo %}Pedidos · Admin{% endblock %}
+{% block contenido %}
+<section class="contenedor admin">
+  {% include "admin/_nav.html" %}
+  <div class="admin-cabecera">
+    <div>
+      <h1>Pedidos</h1>
+      <p class="sub">Revisa en tu app de Yape/Plin que llegó el monto del pedido y cambia el estado. Al confirmar el pago se descuenta el stock.</p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span>{{ conteo.pendiente }}</span>Por verificar</div>
+    <div class="stat"><span>{{ conteo.pagado + conteo.enviado }}</span>En proceso</div>
+    <div class="stat"><span>{{ conteo.entregado }}</span>Entregados</div>
+    <div class="stat"><span>S/ {{ '%.2f'|format(ventas) }}</span>Ventas confirmadas</div>
+  </div>
+
+  <div class="filtro-estados">
+    <a href="{{ url_for('admin_pedidos') }}" class="chip {% if not estado %}activo{% endif %}">Todos</a>
+    {% for k, v in ESTADOS.items() %}
+      <a href="{{ url_for('admin_pedidos', estado=k) }}" class="chip {% if estado == k %}activo{% endif %}">{{ v }} ({{ conteo[k] }})</a>
+    {% endfor %}
+  </div>
+
+  <div class="tabla-wrap">
+    <table class="tabla">
+      <thead><tr><th>Código</th><th>Fecha</th><th>Cliente</th><th>Celular</th><th>Pago</th><th>Dirección</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+      {% for p in pedidos %}
+        <tr class="{% if p.estado == 'pendiente' %}fila-pendiente{% endif %}">
+          <td><strong>{{ p.codigo }}</strong></td>
+          <td><small>{{ p.creado[:16] }}</small></td>
+          <td>{{ p.cliente }}</td>
+          <td>{{ p.telefono }}</td>
+          <td><span class="tag-pago {{ p.metodo_pago }}">{{ METODOS[p.metodo_pago] }}</span>{% if p.comprobante %} 📎{% endif %}</td>
+          <td><small>{{ p.direccion or '—' }}</small></td>
+          <td><b>S/ {{ '%.2f'|format(p.total) }}</b></td>
+          <td><span class="estado estado-{{ p.estado }}">{{ ESTADOS[p.estado] }}</span></td>
+          <td><a href="{{ url_for('admin_pedido_detalle', pid=p.id) }}" class="btn btn-sm">Ver</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="9" class="vacio">No hay pedidos {% if estado %}con este estado{% else %}todavía{% endif %}.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

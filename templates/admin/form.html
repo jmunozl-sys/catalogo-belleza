@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Nuevo producto' if nuevo else 'Editar producto' }}{% endblock %}
+{% block contenido %}
+<section class="contenedor admin">
+  {% include "admin/_nav.html" %}
+  <a href="{{ url_for('admin_panel') }}" class="volver">← Volver al panel</a>
+  <h1>{{ '＋ Nuevo producto' if nuevo else '✏ Editar producto' }}</h1>
+
+  <div class="form-grid">
+    <form method="post" enctype="multipart/form-data" class="form-producto" id="form-producto">
+      <label>Nombre *
+        <input type="text" name="nombre" value="{{ p.nombre or '' }}" required maxlength="120" data-prev="nombre">
+      </label>
+      <label>Descripción
+        <textarea name="descripcion" rows="3" data-prev="descripcion">{{ p.descripcion or '' }}</textarea>
+      </label>
+      <div class="fila">
+        <label>Categoría
+          <select name="categoria" data-prev="categoria">
+            <option value="">— Seleccionar —</option>
+            {% for c in categorias %}<option value="{{ c }}" {% if p.categoria == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Stock
+          <input type="number" name="stock" min="0" value="{{ p.stock if p.stock is not none else 0 }}">
+        </label>
+      </div>
+      <div class="fila">
+        <label>Precio normal (S/) *
+          <input type="number" name="precio" step="0.01" min="0.01" value="{{ p.precio or '' }}" required data-prev="precio">
+        </label>
+        <label>Precio de promoción (S/)
+          <input type="number" name="precio_promo" step="0.01" min="0" value="{{ p.precio_promo or '' }}" data-prev="precio_promo">
+        </label>
+      </div>
+
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="en_promocion" {% if p.en_promocion %}checked{% endif %} data-prev="en_promocion"> 🔥 En promoción</label>
+        <label class="check"><input type="checkbox" name="destacado" {% if p.destacado %}checked{% endif %}> ★ Destacado</label>
+        <label class="check"><input type="checkbox" name="activo" {% if p.activo %}checked{% endif %}> 👁 Visible en catálogo</label>
+      </div>
+
+      <label>Animación de la imagen
+        <select name="animacion" data-prev="animacion">
+          {% for k, v in animaciones.items() %}<option value="{{ k }}" {% if p.animacion == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+        </select>
+      </label>
+
+      <label class="subir">
+        <span>📷 {{ 'Imagen del producto' if nuevo else 'Cambiar imagen' }} (png, jpg, webp, gif, svg · máx 5 MB)</span>
+        <input type="file" name="imagen" accept="image/*" id="input-imagen">
+      </label>
+      {% if not nuevo and p.imagen %}
+        <label class="check"><input type="checkbox" name="quitar_imagen"> Quitar imagen actual</label>
+      {% endif %}
+
+      <div class="acciones">
+        <button class="btn btn-grande">💾 {{ 'Guardar producto' if nuevo else 'Guardar cambios' }}</button>
+        <a href="{{ url_for('admin_panel') }}" class="btn btn-outline btn-grande">Cancelar</a>
+      </div>
+    </form>
+
+    <aside class="vista-previa">
+      <h3>Vista previa en vivo</h3>
+      <article class="card">
+        <div class="card-img anim-{{ p.animacion or 'flotar' }}" id="prev-img-box">
+          <span class="badge badge-promo" id="prev-badge" style="display:none"></span>
+          <img id="prev-img" src="{{ p.imagen_url or url_for('static', filename='img/sin-imagen.svg') }}" alt="">
+          <div class="brillo-capa"></div>
+        </div>
+        <div class="card-body">
+          <span class="card-cat" id="prev-categoria">{{ p.categoria or 'General' }}</span>
+          <h3 id="prev-nombre">{{ p.nombre or 'Nombre del producto' }}</h3>
+          <p class="card-desc" id="prev-descripcion">{{ p.descripcion or '' }}</p>
+          <div class="precios" id="prev-precios"></div>
+        </div>
+      </article>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>iniciarVistaPrevia();</script>{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titulo %}Pedido {{ ped.codigo }} · {{ cfg.nombre_tienda }}{% endblock %}
+{% block contenido %}
+<section class="contenedor pedido-pagina">
+  {% if nuevo %}
+  <div class="exito">
+    <div class="check-animado">✓</div>
+    <h1>¡Pedido recibido!</h1>
+    <p>Gracias, <b>{{ ped.cliente }}</b>. Estamos verificando tu pago con {{ METODOS[ped.metodo_pago] }}.</p>
+  </div>
+  <div class="confeti" aria-hidden="true">{% for i in range(30) %}<i style="--i:{{ i }}"></i>{% endfor %}</div>
+  {% endif %}
+
+  <div class="pedido-card">
+    <div class="pedido-cab">
+      <div>
+        <small class="suave">Código de pedido</small>
+        <h2 class="codigo">{{ ped.codigo }}</h2>
+        <small class="suave">Guarda este código para consultar tu pedido.</small>
+      </div>
+      <span class="estado estado-{{ ped.estado }}" id="estado-pedido">{{ ESTADOS[ped.estado] }}</span>
+    </div>
+
+    <div class="linea-tiempo" id="linea-tiempo" data-estado="{{ ped.estado }}">
+      {% for e in ['pendiente', 'pagado', 'enviado', 'entregado'] %}
+        <div class="lt-paso" data-paso="{{ e }}"><span></span>{{ ESTADOS[e] }}</div>
+      {% endfor %}
+    </div>
+
+    <table class="tabla tabla-simple">
+      <thead><tr><th>Producto</th><th>Cant.</th><th>P. unit.</th><th>Subtotal</th></tr></thead>
+      <tbody>
+        {% for it in items %}
+        <tr><td>{{ it.nombre }}</td><td>{{ it.cantidad }}</td><td>S/ {{ '%.2f'|format(it.precio_unit) }}</td><td>S/ {{ '%.2f'|format(it.subtotal) }}</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        {% if ped.envio %}<tr><td colspan="3">Delivery</td><td>S/ {{ '%.2f'|format(ped.envio) }}</td></tr>{% endif %}
+        <tr class="total"><td colspan="3">Total pagado</td><td>S/ {{ '%.2f'|format(ped.total) }}</td></tr>
+      </tfoot>
+    </table>
+
+    <div class="pedido-datos">
+      <p><b>Pago:</b> <span class="tag-pago {{ ped.metodo_pago }}">{{ METODOS[ped.metodo_pago] }}</span>
+        {% if ped.nro_operacion %} · Op. {{ ped.nro_operacion }}{% endif %}</p>
+      <p><b>Entrega:</b> 🛵 Delivery a {{ ped.direccion }}</p>
+      <p><b>Fecha:</b> {{ ped.creado }}</p>
+    </div>
+
+    <div class="acciones centrado">
+      {% if wa %}<a href="{{ wa }}" target="_blank" class="btn btn-whatsapp">💬 Avisar por WhatsApp</a>{% endif %}
+      <a href="{{ url_for('index') }}" class="btn btn-outline">Seguir comprando</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>seguirPedido('{{ ped.codigo }}', '{{ ped.estado }}');</script>{% endblock %}
