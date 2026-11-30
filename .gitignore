@@ -1,0 +1,11 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+catalogo.db
+static/uploads/*
+!static/uploads/.gitkeep
+!static/uploads/demo/
+privado/comprobantes/*
+!privado/comprobantes/.gitkeep
+.vscode/
